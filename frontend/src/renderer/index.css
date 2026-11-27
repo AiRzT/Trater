@@ -607,6 +607,73 @@ textarea {
   padding: 4px 12px;
 }
 
+.terminal-cli-quota {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  padding: 4px 12px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.terminal-cli-quota strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cli-quota-windows,
+.cli-quota-window,
+.cli-token-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+}
+
+.cli-quota-windows {
+  column-gap: 10px;
+}
+
+.cli-token-group {
+  padding-left: 10px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.cli-quota-window > span,
+.cli-quota-window > time,
+.cli-token-group > span {
+  white-space: nowrap;
+}
+
+.cli-quota-note {
+  color: var(--text-secondary);
+}
+
+.cli-quota-report {
+  min-width: 0;
+}
+
+.cli-quota-report summary {
+  width: fit-content;
+  color: var(--accent-blue);
+  cursor: pointer;
+}
+
+.cli-quota-report pre {
+  overflow: auto;
+  max-height: 120px;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  user-select: text;
+}
+
 .telemetry-row {
   display: flex;
   align-items: center;

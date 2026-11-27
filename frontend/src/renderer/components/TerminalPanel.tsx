@@ -23,14 +23,23 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  CliKind,
+  CliQuotaResult,
   OsFlavor,
   RemoteTelemetry,
   SavedHost,
   ThemeMode,
 } from '../../shared/types';
 import { formatBytes } from '../utils/format';
+import {
+  CLI_QUOTA_OSC,
+  CliQuotaRow,
+  readCliQuotaSnapshot,
+  readCodexTitleTokens,
+  type CliQuotaSnapshot,
+  type CodexTitleTokens,
+} from './CliQuotaRow';
 
-type CliKind = 'claude' | 'codex' | 'agy';
 type TabKind = 'shell' | CliKind | 'tmux';
 const CLI_WALLPAPER_OSC = 6973;
 
@@ -39,6 +48,9 @@ interface TerminalTab {
   label: string;
   kind: TabKind;
   runningCli?: CliKind;
+  cliRun: number;
+  cliQuota?: CliQuotaSnapshot;
+  codexTitleTokens?: CodexTitleTokens;
   alive: boolean;
   createdAt: number;
   cols: number;
@@ -181,6 +193,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const instancesRef = useRef<Map<string, XtermInstanceRecord>>(new Map());
+  const quotaRequestRef = useRef<Promise<CliQuotaResult> | null>(null);
   const trafficRef = useRef<Map<string, { sent: number; recv: number }>>(new Map());
   const tabCounterRef = useRef(0);
   const activeTabIdRef = useRef<string | null>(null);
@@ -320,9 +333,28 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
           }
           const runningCli = data === 'shell' ? undefined : data;
           setTabs((prev) =>
-            prev.map((tab) => (tab.id === id && tab.alive ? { ...tab, runningCli } : tab))
+            prev.map((tab) => tab.id === id && tab.alive && tab.runningCli !== runningCli
+              ? { ...tab, runningCli, cliRun: tab.cliRun + 1, cliQuota: undefined, codexTitleTokens: undefined }
+              : tab)
           );
           return true;
+        });
+        term.parser.registerOscHandler(CLI_QUOTA_OSC, (data) => {
+          const cliQuota = readCliQuotaSnapshot(data);
+          if (cliQuota) {
+            setTabs((prev) => prev.map((tab) => tab.id === id && tab.alive && tab.runningCli === cliQuota.cli
+              ? { ...tab, cliQuota: { ...tab.cliQuota, ...cliQuota } }
+              : tab));
+          }
+          return true;
+        });
+        term.onTitleChange((title) => {
+          const codexTitleTokens = readCodexTitleTokens(title);
+          if (codexTitleTokens) {
+            setTabs((prev) => prev.map((tab) => tab.id === id && tab.alive && tab.runningCli === 'codex'
+              ? { ...tab, codexTitleTokens }
+              : tab));
+          }
         });
         instancesRef.current.set(id, { term, fit, container });
         trafficRef.current.set(id, { sent: 0, recv: 0 });
@@ -361,6 +393,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
             id,
             label,
             kind,
+            cliRun: 0,
             alive: true,
             createdAt: Date.now(),
             cols,
@@ -429,7 +462,9 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
         rec.term.writeln('\r\n\x1b[33m[终端会话已结束]\x1b[0m');
       }
       setTabs((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, alive: false, runningCli: undefined } : t))
+        prev.map((t) => t.id === id
+          ? { ...t, alive: false, runningCli: undefined, cliQuota: undefined, codexTitleTokens: undefined }
+          : t)
       );
     });
     return () => {
@@ -776,6 +811,18 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {connected && activeTab?.alive && activeTab.runningCli && (
+        <CliQuotaRow
+          key={`${activeTab.id}:${activeTab.cliRun}`}
+          id={activeTab.id}
+          cli={activeTab.runningCli}
+          snapshot={activeTab.cliQuota}
+          codexTitleTokens={activeTab.codexTitleTokens}
+          now={nowTick}
+          pendingRequest={quotaRequestRef}
+        />
       )}
 
       {!connected ? (

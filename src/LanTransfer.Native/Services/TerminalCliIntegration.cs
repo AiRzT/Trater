@@ -10,6 +10,26 @@ internal static class TerminalCliIntegration
     // The command runs in this interactive session only. OSC 6973 is handled by xterm.
     private const string Functions = """
         : __trater_cli_install;
+        if [ -t 0 ]; then export TRATER_USAGE_TTY="$(tty)"; fi;
+        __trater_codex() {
+            if [ "$#" -eq 0 ] && [ -t 0 ] && [ -t 1 ]; then
+                local version minor;
+                version="$(command codex --version 2>/dev/null)";
+                case "$version" in
+                    'codex-cli 0.'*)
+                        minor="${version#codex-cli 0.}";
+                        minor="${minor%%.*}";
+                        if [ "$minor" -ge 159 ] 2>/dev/null; then
+                            command codex -c 'tui.terminal_title=["app-name","total-input-tokens","total-output-tokens"]';
+                            return $?;
+                        fi;;
+                esac;
+            fi;
+            command codex "$@";
+        };
+        if command -v codex >/dev/null 2>&1 && ! alias codex >/dev/null 2>&1 && ! typeset -f codex >/dev/null 2>&1; then
+            eval 'codex() { __trater_codex "$@"; }';
+        fi;
         __trater_cli_start() {
             local cli="${1##*/}";
             case "$cli" in

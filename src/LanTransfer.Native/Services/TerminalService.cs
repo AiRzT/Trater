@@ -193,6 +193,19 @@ public sealed class TerminalService : IDisposable
         });
     }
 
+    public async Task<CliQuotaResult> GetCliQuotaAsync(string id, string? cli)
+    {
+        if (!_sessions.TryGetValue(id, out var session)) return new CliQuotaResult([]);
+
+        var token = session.Cts.Token;
+        return cli switch
+        {
+            "codex" => new CliQuotaResult(await CodexQuotaReader.ReadAsync(_ssh.GetSshClient(), token)),
+            "agy" => new CliQuotaResult([], await AntigravityQuotaReader.ReadAsync(_ssh.GetSshClient(), token)),
+            _ => new CliQuotaResult([]),
+        };
+    }
+
     public Task<RemoteTelemetry> CollectRemoteTelemetryAsync()
     {
         return Task.Run(async () =>

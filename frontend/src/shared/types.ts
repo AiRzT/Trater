@@ -2,6 +2,26 @@ export type OsFlavor = 'win32' | 'posix';
 
 export type ThemeMode = 'dark' | 'light' | 'midnight';
 
+export type CliKind = 'codex' | 'claude' | 'agy';
+
+export interface CliQuotaWindow {
+  label: string;
+  remainingPercent: number;
+  resetsAt: number | null;
+}
+
+export interface CliTokenUsage {
+  inputTokens: number | null;
+  outputTokens: number | null;
+  contextPercent: number | null;
+  kind: 'session' | 'context';
+}
+
+export interface CliQuotaResult {
+  windows: CliQuotaWindow[];
+  report: string | null;
+}
+
 export type AuthType = 'password' | 'privateKey';
 
 export type TransferProtocol = 'sftp' | 'scp';
@@ -188,6 +208,7 @@ export interface ElectronApi {
   closeTerminal: (id: string) => Promise<void>;
   getRemoteTelemetry: () => Promise<RemoteTelemetry>;
   pingRemote: () => Promise<number>;
+  getCliQuota: (id: string, cli: 'codex' | 'agy') => Promise<CliQuotaResult>;
   openNewWindow: () => Promise<void>;
   onTerminalData: (cb: (payload: { id: string; data: string }) => void) => () => void;
   onTerminalExit: (cb: (payload: { id: string }) => void) => () => void;

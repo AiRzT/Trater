@@ -130,6 +130,7 @@ export function installPhotinoBridge(): void {
     closeTerminal: (id) => invoke('terminal:close', id),
     getRemoteTelemetry: () => invoke('terminal:telemetry'),
     pingRemote: () => invoke('terminal:ping'),
+    getCliQuota: (id, cli) => invoke('terminal:quota', id, cli),
     openNewWindow: () => invoke('window:new'),
 
     onTerminalData: (cb) => subscribe<{ id: string; data: string }>('terminal:data', cb),

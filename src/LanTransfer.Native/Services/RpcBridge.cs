@@ -262,6 +262,8 @@ public sealed class RpcBridge
                 return await _terminals.CollectRemoteTelemetryAsync();
             case "terminal:ping":
                 return await _terminals.PingRemoteAsync();
+            case "terminal:quota":
+                return await _terminals.GetCliQuotaAsync(GetString(args, 0)!, GetString(args, 1));
 
             // Transfers
             case "transfer:enqueue":

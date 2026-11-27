@@ -2,6 +2,10 @@ using System.Text.Json.Serialization;
 
 namespace LanTransfer.Native.Models;
 
+public sealed record CliQuotaWindow(string Label, double RemainingPercent, long? ResetsAt);
+
+public sealed record CliQuotaResult(IReadOnlyList<CliQuotaWindow> Windows, string? Report = null);
+
 public sealed class ConnectionConfig
 {
     public string? Id { get; set; }
