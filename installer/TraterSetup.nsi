@@ -6,6 +6,12 @@ Unicode true
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Trater.Setup.x64"
 !define APP_ICON "../src/LanTransfer.Native/Assets/app.ico"
 
+!macro RemoveLegacyShortcuts
+  Delete "$SMPROGRAMS\Trater (x64)\Trater.lnk"
+  RMDir "$SMPROGRAMS\Trater (x64)"
+  Delete "$DESKTOP\Trater (x64).lnk"
+!macroend
+
 Name "Trater"
 OutFile "${SETUP_EXE}"
 RequestExecutionLevel user
@@ -50,11 +56,20 @@ Section "Trater"
   File /r /x "*.pdb" "${PUBLISH_DIR}/*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  CreateDirectory "$SMPROGRAMS\Trater (x64)"
-  CreateShortcut "$SMPROGRAMS\Trater (x64)\Trater.lnk" "$INSTDIR\app\Trater.exe"
-  CreateShortcut "$DESKTOP\Trater (x64).lnk" "$INSTDIR\app\Trater.exe"
+  ; The MSI uses the Trater subfolder in the Start menu.
+  CreateShortcut "$SMPROGRAMS\Trater.lnk" "$INSTDIR\app\Trater.exe"
+  ReadRegDWORD $0 HKCU "Software\Trater" "desktopShortcut"
+  ${If} $0 != 1
+  ${AndIfNot} ${FileExists} "$DESKTOP\Trater.lnk"
+    ClearErrors
+    CreateShortcut "$DESKTOP\Trater.lnk" "$INSTDIR\app\Trater.exe"
+    ${IfNot} ${Errors}
+      WriteRegDWORD HKCU "${UNINSTALL_KEY}" "OwnsDesktopShortcut" 1
+    ${EndIf}
+  ${EndIf}
+  !insertmacro RemoveLegacyShortcuts
 
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Trater (EXE x64)"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "Trater"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "Trater"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
@@ -83,9 +98,14 @@ Section "Uninstall"
     ${EndIf}
   ${EndIf}
 
-  Delete "$SMPROGRAMS\Trater (x64)\Trater.lnk"
-  RMDir "$SMPROGRAMS\Trater (x64)"
-  Delete "$DESKTOP\Trater (x64).lnk"
+  Delete "$SMPROGRAMS\Trater.lnk"
+  ReadRegDWORD $0 HKCU "${UNINSTALL_KEY}" "OwnsDesktopShortcut"
+  ReadRegDWORD $1 HKCU "Software\Trater" "desktopShortcut"
+  ${If} $0 == 1
+  ${AndIf} $1 != 1
+    Delete "$DESKTOP\Trater.lnk"
+  ${EndIf}
+  !insertmacro RemoveLegacyShortcuts
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

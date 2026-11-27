@@ -29,7 +29,7 @@ AGY 使用脚本参数 `agy`。已有状态栏时，在脚本参数后加 `-- /p
 
 ## Windows 安装包与运行
 
-`Trater-1.0.2-win-x64-setup.exe` 内置 .NET 9 运行时，界面使用系统 WebView2。安装与卸载入口仅作用于当前 Windows 用户。
+Windows x64 安装 EXE 内置 .NET 9 运行时，界面使用系统 WebView2。安装与卸载入口仅作用于当前 Windows 用户，快捷方式显示为 **Trater**。
 
 ```powershell
 # 生成包含 .NET 运行时的 Windows .msi 安装包
@@ -54,4 +54,4 @@ chmod +x scripts/build-mac.sh
 ./scripts/build-mac.sh osx-x64
 ```
 
-脚本按照项目版本生成 DMG，例如 `release/Trater-1.0.2-osx-arm64.dmg`。双击打开，将 Trater 拖入「应用程序」即可安装。
+脚本按照项目版本生成 DMG，例如 `release/Trater-1.0.3-osx-arm64.dmg`。双击打开，将 Trater 拖入「应用程序」即可安装。
