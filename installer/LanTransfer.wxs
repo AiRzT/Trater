@@ -1,0 +1,66 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="Trater"
+    Manufacturer="Trater"
+    Version="1.0.0"
+    UpgradeCode="8E5B3D41-7C19-4F2A-A391-62B0C9E4F128"
+    Scope="perUser"
+    Language="2052"
+    Codepage="utf-8">
+
+    <SummaryInformation
+      Description="Trater — 跨平台 SSH 终端与 SFTP/SCP 文件互传客户端"
+      Manufacturer="Trater" />
+
+    <MajorUpgrade DowngradeErrorMessage="已安装更高版本的 Trater。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsLocalDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Trater" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Trater" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**" />
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcutComp" Directory="ApplicationProgramsFolder" Guid="4A2F9C10-5E61-4B88-9F12-10A2B3C4D5E6">
+      <Shortcut
+        Id="StartMenuShortcut"
+        Name="Trater"
+        Description="Trater — SSH 终端与 SFTP/SCP 文件互传客户端"
+        Target="[INSTALLFOLDER]Trater.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="AppIcon.ico" />
+      <RemoveFolder Id="CleanUpStartMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\Trater" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcutComp" Directory="DesktopFolder" Guid="7C1E8B22-3D49-4C71-8E34-21B3C4D5E6F7">
+      <Shortcut
+        Id="DesktopShortcut"
+        Name="Trater"
+        Description="Trater — SSH 终端与 SFTP/SCP 文件互传客户端"
+        Target="[INSTALLFOLDER]Trater.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="AppIcon.ico" />
+      <RegistryValue Root="HKCU" Key="Software\Trater" Name="desktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="MainFeature" Title="Trater" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcutComp" />
+      <ComponentRef Id="DesktopShortcutComp" />
+    </Feature>
+  </Package>
+</Wix>

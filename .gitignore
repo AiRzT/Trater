@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+bin/
+obj/
+release/
+/src/LanTransfer.Native/wwwroot/
+/GPT-Gemini-Claude 工作场景/
